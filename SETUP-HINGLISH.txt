@@ -1,0 +1,40 @@
+KRYZO DIGITAL — NETLIFY PACKAGE
+
+IMPORTANT STATUS
+- Website files and serverless-function source are prepared.
+- This package is NOT live yet. Gmail and database are NOT connected.
+- Do not accept customer payments until all setup and tests pass.
+- The listed product names/prices and UPI ID came from the existing page. Confirm you own the UPI account and have permission to sell every actual digital file. Replace demo descriptions/files before launch.
+- A parent/guardian must own or supervise hosting, Gmail, database and payment-account setup, and check each provider's age rules. Do not bypass age requirements. Never share passwords, OTPs, OAuth tokens or secret keys in chat.
+
+FILES
+- index.html: storefront with order creation and payment-verification form.
+- functions/create-order.js: creates a unique pending order using fixed server-side product prices.
+- functions/verify-payment.js: checks Gmail receipt sender, SPF/DKIM pass, exact amount, UTR, FamX transaction ID, receipt date, and duplicate-use constraints.
+- schema.sql: PostgreSQL tables and uniqueness rules.
+- netlify.toml: Netlify build/function settings.
+
+REQUIRED SETUP (GUARDIAN SUPERVISION)
+1. Create a PostgreSQL database with a trusted provider. Copy its connection string privately.
+2. Run schema.sql once in that database's SQL editor.
+3. Create a Google Cloud project and enable Gmail API. Configure OAuth consent screen and OAuth client for a web application. A refresh token with Gmail read-only scope is required. Google may require test-user configuration or verification depending on account/app status.
+4. Keep the OAuth client secret and refresh token private. Never paste them into HTML, GitHub, or this chat.
+5. In Netlify, create a site and set environment variables in Site configuration > Environment variables:
+   DATABASE_URL
+   GOOGLE_CLIENT_ID
+   GOOGLE_CLIENT_SECRET
+   GOOGLE_REFRESH_TOKEN
+   GMAIL_USER
+   GMAIL_USER should be the Gmail address that receives FamX receipts.
+6. Deploy both the site AND the functions. Netlify Drop/manual drag-and-drop is for static site files and should not be assumed to deploy functions. Functions normally need a supported build/deploy workflow (Netlify CLI or connected Git repository). Since this user wants no GitHub and uses Android only, a guardian may need a computer or another supported deployment workflow. Do not claim functions work from a static-only upload.
+7. Set the Gmail OAuth consent screen's authorized redirect URI only if your chosen OAuth flow requires it; use the exact URI Google/Netlify flow provides. This package expects a pre-generated refresh token; it does not provide an unsafe public token generator.
+8. Test with a small controlled payment only after guardian confirms account ownership, terms, database and deployment. Confirm duplicate UTR and duplicate Transaction ID are rejected. Never test with a stranger's payment.
+
+PAYMENT CHECK DETAILS
+- Amount is taken from the server-side product catalogue, not from browser input.
+- Payment is marked paid only if a Gmail receipt matches amount + UTR + transaction ID and passes SPF or DKIM authentication checks.
+- Email parsing may need adjustment if FamX changes its receipt format. Any mismatch stays unpaid; check manually rather than force-marking it paid.
+- The website currently does not deliver product files automatically. Add your own authorized downloads and a protected delivery mechanism only after verified payment.
+- The existing product descriptions are sample copy. Replace them with accurate descriptions and real deliverables.
+
+NO PAYMENT UNTIL LIVE TEST PASSES.
